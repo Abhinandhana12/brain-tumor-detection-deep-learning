@@ -1,8 +1,3 @@
-Yes 👍 I understand. You want the **README to be much shorter and cleaner**, not a huge 800+ line README. Also, from your screenshot we can use the actual project details shown in your application, including **~79% validation accuracy**.
-
-For a GitHub portfolio, I recommend a README of around **100–150 lines**, not 800+ lines.
-
-### Replace your current `README.md` with this:
 
 ````markdown
 # 🧠 Brain Tumor Detection Using Deep Learning
@@ -392,7 +387,7 @@ Checks whether the Flask application is running.
 
 ## 👩‍💻 Author
 
-**Sravani Gongati**
+**Yerragudi Abhi Nandhana **
 
 B.Tech – Computer Science and Engineering (Artificial Intelligence)
 Marwadi University
