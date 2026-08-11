@@ -53,7 +53,7 @@ A custom CNN model is trained on MRI images and integrated into a Flask web appl
 
 ## 🏗️ System Workflow
 
-```text
+```
 MRI Image
     ↓
 Image Upload
