@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEURO-SCAN · Brain Tumor Detection Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="scan-grid-bg"></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="logo-mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2C7 2 4 5.5 4 9.5C4 12 5 13.5 5 15.5C5 18 6.5 19 8 19V21H16V19C17.5 19 19 18 19 15.5C19 13.5 20 12 20 9.5C20 5.5 17 2 12 2Z" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M9 9C9 9 9.5 7.5 12 7.5C14.5 7.5 15 9 15 9" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M8.5 12.5C8.5 12.5 10 14 12 14C14 14 15.5 12.5 15.5 12.5" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </span>
+    <span class="logo-text">NEURO<span class="accent-cyan">·</span>SCAN</span>
+  </div>
+  <div class="topbar-right">
+    <span class="badge-item"><span class="dot dot-cyan"></span> MODEL <span class="mono">v1.0</span></span>
+    <span class="badge-item"><span class="dot dot-green"></span> CNN <span class="mono">96×96</span></span>
+    <span class="badge-item live-clock mono" id="liveClock">--:--:--</span>
+  </div>
+</header>
+
+<main class="console">
+
+  <section class="console-intro">
+    <p class="eyebrow mono">MRI · SINGLE-SLICE · BINARY CLASSIFIER</p>
+    <h1>Load a brain MRI scan. Get a reading in seconds.</h1>
+    <p class="intro-copy">
+      This console runs a convolutional neural network trained on labeled MRI slices
+      to flag the likely presence of a tumor. It's a decision-support demo, not a diagnostic
+      device — every result should be confirmed by a radiologist.
+    </p>
+  </section>
+
+  <section class="workstation">
+
+    <!-- LEFT: Viewer -->
+    <div class="panel viewer-panel">
+      <div class="panel-label">
+        <span>01 · SCAN INPUT</span>
+      </div>
+
+      <div class="viewer-frame" id="dropZone">
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <img id="previewImg" class="preview-img" alt="" />
+
+        <div class="scanline" id="scanline"></div>
+
+        <div class="viewer-empty" id="viewerEmpty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+            <path d="M4 8V4H8" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M20 8V4H16" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M4 16V20H8" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M20 16V20H16" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <p>Drop an MRI image here<br>or click to browse</p>
+        </div>
+
+        <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.bmp" hidden>
+      </div>
+
+      <div class="viewer-controls">
+        <button class="btn btn-ghost" id="browseBtn">Browse File</button>
+        <button class="btn btn-primary" id="analyzeBtn" disabled>Run Analysis</button>
+      </div>
+
+      <p class="filename-readout mono" id="filenameReadout">no file loaded</p>
+    </div>
+
+    <!-- RIGHT: Readout -->
+    <div class="panel readout-panel">
+      <div class="panel-label">
+        <span>02 · ANALYSIS READOUT</span>
+      </div>
+
+      <div class="readout-body" id="readoutBody">
+
+        <div class="idle-state" id="idleState">
+          <p class="idle-line mono">AWAITING INPUT<span class="cursor-blink">_</span></p>
+          <p class="idle-sub">Load a scan on the left to begin. The classifier will
+            return a probability for tumor presence along with a confidence readout.</p>
+        </div>
+
+        <div class="result-state hidden" id="resultState">
+          <div class="verdict" id="verdictBox">
+            <span class="verdict-label" id="verdictLabel">—</span>
+            <span class="verdict-sub" id="verdictSub">—</span>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric">
+              <p class="metric-label mono">CONFIDENCE</p>
+              <p class="metric-value mono" id="confidenceValue">0.0%</p>
+            </div>
+            <div class="metric">
+              <p class="metric-label mono">CLASSIFICATION</p>
+              <p class="metric-value mono" id="classValue">—</p>
+            </div>
+          </div>
+
+          <div class="prob-bars">
+            <div class="prob-row">
+              <span class="prob-tag mono">TUMOR</span>
+              <div class="prob-track"><div class="prob-fill fill-red" id="fillTumor"></div></div>
+              <span class="prob-pct mono" id="pctTumor">0%</span>
+            </div>
+            <div class="prob-row">
+              <span class="prob-tag mono">HEALTHY</span>
+              <div class="prob-track"><div class="prob-fill fill-green" id="fillHealthy"></div></div>
+              <span class="prob-pct mono" id="pctHealthy">0%</span>
+            </div>
+          </div>
+
+          <div class="disclaimer">
+            <p>This output is generated by a small research model and is for
+            demonstration purposes only. It does not constitute a medical diagnosis.</p>
+          </div>
+        </div>
+
+        <div class="loading-state hidden" id="loadingState">
+          <p class="idle-line mono">ANALYZING<span class="loading-dots"></span></p>
+          <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+          <p class="loading-steps mono" id="loadingSteps">normalizing input tensor…</p>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+
+  <section class="footer-strip">
+    <div class="footer-item">
+      <p class="footer-k mono">ARCHITECTURE</p>
+      <p class="footer-v">3-block CNN, global average pooling, dropout-regularized</p>
+    </div>
+    <div class="footer-item">
+      <p class="footer-k mono">TRAINING SET</p>
+      <p class="footer-v">253 labeled MRI slices (155 tumor / 98 healthy)</p>
+    </div>
+    <div class="footer-item">
+      <p class="footer-k mono">VALIDATION</p>
+      <p class="footer-v">~79% held-out accuracy on a 15% split</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
